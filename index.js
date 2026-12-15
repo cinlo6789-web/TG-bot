@@ -8,7 +8,7 @@ require('dotenv').config();
  async function sendMessage(chatId, text, extra = {}) {
    if (!API_BASE) return null;
    try {
-     const resp = await fetch(`${API_BASE}/sendMessage`, {
+     const resp = await fetch(API_BASE+'/sendMessage', {
        method: 'POST',
        headers: { 'Content-Type': 'application/json' },
        body: JSON.stringify({ chat_id: chatId, text, ...extra }),
