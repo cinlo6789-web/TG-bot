@@ -33,7 +33,7 @@ const express = require('express');
          resize_keyboard: true
        }
      })
-   }
+   })
   if (text === '📦产品介绍') {
   await fetch(`${TELEGRAM_API}/sendPhoto`, {
     method: "POST",
