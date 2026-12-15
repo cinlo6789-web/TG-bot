@@ -1,5 +1,4 @@
 const express = require('express');
- const axios = require('axios');
  const app = express();
  const BOT_TOKEN = process.env.BOT_TOKEN;
  const TELEGRAM_API = `https://api.telegram.org/bot${BOT_TOKEN}`;
@@ -11,14 +10,21 @@ const express = require('express');
    const chatId = update.message.chat.id;
    const text = update.message.text;
    if (text === '/ping') {
-     await axios.post(`${TELEGRAM_API}/sendMessage`, {
-       chat_id: chatId,
+     await fetch(`${TELEGRAM_API}/sendMessage`, {
+       method: "POST",
+       headers: {"Content-Type":"application/json"},
+       body: JSON.stringify({
+         chat_id: chatId,
        text: 'pong ✅ 连通正常'
-     });
-   }
-   if (text === '/start') {
-     await axios.post(`${TELEGRAM_API}/sendMessage`, {
-       chat_id: chatId,
+     })
+   })
+  }
+  if (text === '/start') {
+    await fetch(`${TELEGRAM_API}/sendMessage`, {
+       method: "POST",
+       headers: {"Content-Type":"application/json"},
+       body: JSON.stringify({
+         chat_id: chatId,
        text: '您好，欢迎咨询！点击下方【📦产品介绍】查看产品',
        reply_markup: {
          keyboard: [
