@@ -32,15 +32,20 @@ const express = require('express');
          ],
          resize_keyboard: true
        }
-     });
+     })
    }
-   if (text === '📦产品介绍') {
-     await axios.post(`${TELEGRAM_API}/sendPhoto`, {
-       chat_id: chatId,
-       photo: "在这里放你的图片直链",
-       caption: "产品详情"
-     });
-   }
+  if (text === '📦产品介绍') {
+  await fetch(`${TELEGRAM_API}/sendPhoto`, {
+    method: "POST",
+    headers: {
+     "Content-Type":"application/json"},
+    body: JSON.stringify({
+      chat_id: chatId,
+      photo: "在这里放你的图片直链",
+      caption: "产品详情"
+    })
+  })
+}
  });
  const PORT = process.env.PORT || 10000;
  app.listen(PORT, () => {
