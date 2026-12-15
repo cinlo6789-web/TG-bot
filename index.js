@@ -2,7 +2,7 @@ const express = require('express');
  const axios = require('axios');
  const app = express();
  const BOT_TOKEN = process.env.BOT_TOKEN;
- const TELEGRAM_API = `https://api.telegram.org/bot${BOT_TOKEN}`;
+ const TELEGRAM_API =`https://api.telegram.org/bot${BOT_TOKEN}`;
  app.use(express.json());
  app.post('/webhook', async (req, res) => {
    res.sendStatus(200);
@@ -17,7 +17,7 @@ const express = require('express');
      });
    }
    if (text === '/start') {
-     await axios.post(${TELEGRAM_API}/sendMessage, {
+     await axios.post(`${TELEGRAM_API}/sendMessage`, {
        chat_id: chatId,
        text: '您好，欢迎咨询！点击下方【📦产品介绍】查看产品',
        reply_markup: {
