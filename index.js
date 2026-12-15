@@ -27,7 +27,7 @@ const express = require('express');
      });
    }
    if (text === '📦产品介绍') {
-     await fetch(${TELEGRAM_API}/sendPhoto, {
+     await fetch(`${TELEGRAM_API}/sendPhoto`, {
        method: "POST",
        headers: {
          "Content-Type": "application/json"
