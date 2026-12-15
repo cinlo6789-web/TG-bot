@@ -2,7 +2,7 @@ const express = require('express');
  const axios = require('axios');
  const app = express();
  const BOT_TOKEN = process.env.BOT_TOKEN;
- const TELEGRAM_API = https://api.telegram.org/bot${BOT_TOKEN};
+ const TELEGRAM_API = `https://api.telegram.org/bot${BOT_TOKEN}`;
  app.use(express.json());
  app.post('/webhook', async (req, res) => {
    res.sendStatus(200);
@@ -29,7 +29,7 @@ const express = require('express');
      });
    }
    if (text === '📦产品介绍') {
-     await axios.post(${TELEGRAM_API}/sendPhoto, {
+     await axios.post(`${TELEGRAM_API}/sendPhoto`, {
        chat_id: chatId,
        photo: "在这里放你的图片直链",
        caption: "产品详情"
@@ -38,5 +38,5 @@ const express = require('express');
  });
  const PORT = process.env.PORT || 10000;
  app.listen(PORT, () => {
-   console.log(Server listen on ${PORT});
+   console.log(`Server listen on ${PORT}`);
  });
