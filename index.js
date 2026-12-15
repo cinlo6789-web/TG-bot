@@ -9,7 +9,7 @@ const express = require('express');
    const text = update.message.text;
    const chatId = update.message.chat.id;
    if (text === '/start') {
-     await fetch(${TELEGRAM_API}/sendMessage, {
+     await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
        method: "POST",
        headers: {
          "Content-Type": "application/json"
@@ -27,7 +27,7 @@ const express = require('express');
      });
    }
    if (text === '📦产品介绍') {
-     await fetch(`${TELEGRAM_API}/sendPhoto`, {
+     await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
        method: "POST",
        headers: {
          "Content-Type": "application/json"
@@ -41,7 +41,7 @@ const express = require('express');
    }
    res.sendStatus(200);
  });
- const PORT = process.env.PORT || 10000;
+ await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,
  app.listen(PORT, () => {
    console.log(`Server listen on ${PORT}`);
  });
