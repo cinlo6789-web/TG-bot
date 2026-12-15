@@ -3,18 +3,18 @@ require('dotenv').config();
  const app = express();
  const PORT = process.env.PORT || 3000;
  const BOT_TOKEN = process.env.BOT_TOKEN || '';
- const API_BASE = BOT_TOKEN ? https://api.telegram.org/bot${BOT_TOKEN} : '';
+ const API_BASE = BOT_TOKEN ? `https://api.telegram.org/bot${BOT_TOKEN} `: '';
  app.use(express.json({ limit: '1mb' }));
  async function sendMessage(chatId, text, extra = {}) {
    if (!API_BASE) return null;
    try {
-     const resp = await fetch(${API_BASE}/sendMessage, {
+     const resp = await fetch(`${API_BASE}/sendMessage`, {
        method: 'POST',
        headers: { 'Content-Type': 'application/json' },
        body: JSON.stringify({ chat_id: chatId, text, ...extra }),
      });
      const data = await resp.json().catch(() => null);
-     if (!resp.ok  !data  data.ok !== true) {
+     if (!resp.ok || !data || data.ok !== true) {
        console.error('sendMessage 失败：', data);
      }
      return data;
@@ -42,7 +42,7 @@ require('dotenv').config();
      await sendMessage(chatId, '【📦产品介绍】\n这里替换成你的产品图文、链接或下单入口。');
      return;
    }
-   await sendMessage(chatId, 已收到您的消息：${text});
+   await sendMessage(chatId, `已收到您的消息：${text}`);
  }
  app.get('/', (req, res) => res.send('Telegram Bot Webhook 服务运行中'));
  app.get('/healthz', (req, res) => res.json({ ok: true }));
@@ -51,5 +51,5 @@ require('dotenv').config();
    handleUpdate(req.body).catch(e => console.error('处理消息出错：', e));
  });
  app.listen(PORT, () => {
-   console.log(服务监听端口：${PORT});
+   console.log(`服务监听端口：${PORT}`);
  });
