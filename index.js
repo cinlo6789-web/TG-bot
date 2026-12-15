@@ -28,7 +28,7 @@ const express = require('express');
        text: '您好，欢迎咨询！点击下方【📦产品介绍】查看产品',
        reply_markup: {
          keyboard: [
-           [{ text: "📦产品介绍" }]
+           [{ "text": "📦产品介绍"}]
          ],
          resize_keyboard: true
        }
