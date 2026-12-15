@@ -2,8 +2,8 @@ require('dotenv').config();
  const express = require('express');
  const app = express();
  const PORT = process.env.PORT || 3000;
- const BOT_TOKEN = process.env.BOT_TOKEN || '';
- const API_BASE = BOT_TOKEN ? `https://api.telegram.org/bot${BOT_TOKEN} `: '';
+ const BOT_TOKEN ="9279278876:AAHWUbi8T_sh1WHtRog7qhjZGnzpjA0R9P4";
+ const API_BASE = 'https://api.telegram.org/bot' + BOT_TOKEN;
  app.use(express.json({ limit: '1mb' }));
  async function sendMessage(chatId, text, extra = {}) {
    if (!API_BASE) return null;
