@@ -18,7 +18,7 @@ const express = require('express');
        text: 'pong ✅ 连通正常'
      })
    })
-  }
+  })
   if (text === '/start') {
     await fetch(`${TELEGRAM_API}/sendMessage`, {
        method: "POST",
