@@ -5,15 +5,15 @@ require('dotenv').config();
  const BOT_TOKEN ="9279278876:AAHWUbi8T_sh1WHtRog7qhjZGnzpjA0R9P4";
  const API_BASE = 'https://api.telegram.org/bot' + BOT_TOKEN;
 // 新增：底部按钮键盘
- const mainKeyboard = {
+   const mainKeyboard = {
    keyboard: [
-     ["📦 产品介绍"],
-     ["📞 联系客服"],
-     ["vip体验馆"]
+   ["📦 产品介绍"],
+   ["📞 联系客服"],
+   ["vip体验馆"]
    ],
    resize_keyboard: true,
    one_time_keyboard: false
- };
+   };
  app.use(express.json({ limit: '1mb' }));
  async function sendMessage(chatId, text, extra = {}) {
    if (!API_BASE) return null;
