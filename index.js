@@ -180,8 +180,7 @@ startPolling()
    app.listen(PORT, () => {
      console.log(`健康检查地址：http://localhost:${PORT}/health`);
    });
-  if(!USE_WEBHOOK){
-  /*
-   startPolling()*/
+  if(!USE_WEBHOOK){  
+ /* startPolling()*/
  };
  }
