@@ -182,4 +182,4 @@
    });
   if(!USE_WEBHOOK){
    startPolling()
- }
+ };
