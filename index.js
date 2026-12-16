@@ -13,7 +13,7 @@ require('dotenv').config();
    ],
    resize_keyboard: true,
    one_time_keyboard: false
- }
+ };
  app.use(express.json({ limit: '1mb' }));
  async function sendMessage(chatId, text, extra = {}) {
    if (!API_BASE) return null;
