@@ -121,7 +121,6 @@
    });
  }
  /* ============================ 长轮询模式 ============================ */
- /*
 let offset = 0;
  let polling = false;
  async function startPolling() {
@@ -149,7 +148,6 @@ let offset = 0;
      }
    }
  }
- */
  /* ============================ 启动服务 ============================ */
  const app = express();
  app.use(express.json({ limit: '1mb' }));
