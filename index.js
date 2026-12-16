@@ -104,19 +104,15 @@
      return sendMessage(chatId, PRODUCT_TEXT, { reply_markup: mainKeyboard });
    }
    // 「联系客服」：文字说明 + 跳转按钮
-   if (text === BTN_SERVICE) {
+  else if (text === BTN_SERVICE) {
      return sendMessage(chatId, SERVICE_TEXT, {
-       reply_markup: {
-         inline_keyboard: [[{ text: '👉 打开客服会话', url: SERVICE_URL }]],
-       },
+       reply_markup: mainkeyboard
      });
-   }
+  }
    // 「VIP体验馆」
-   if (text === BTN_VIP) {
+   else if (text === BTN_VIP) {
      return sendMessage(chatId, VIP_TEXT, {
-       reply_markup: {
-         inline_keyboard: [[{ text: '👑 进入 VIP 体验馆', url: VIP_URL }]],
-       },
+       reply_markup:mainkeyboard       
      });
    }
    // 其它输入
