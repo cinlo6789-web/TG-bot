@@ -106,13 +106,13 @@
    // 「联系客服」：文字说明 + 跳转按钮
   else if (text === BTN_SERVICE) {
      return sendMessage(chatId, SERVICE_TEXT, {
-       reply_markup: mainkeyboard
+       reply_markup: mainKeyboard
      });
   }
    // 「VIP体验馆」
    else if (text === BTN_VIP) {
      return sendMessage(chatId, VIP_TEXT, {
-       reply_markup:mainkeyboard       
+       reply_markup:mainKeyboard       
      });
    }
    // 其它输入
@@ -180,5 +180,6 @@
    app.listen(PORT, () => {
      console.log(`健康检查地址：http://localhost:${PORT}/health`);
    });
+  if(!USE_WEBHOOK){
    startPolling();
  }
