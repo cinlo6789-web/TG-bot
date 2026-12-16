@@ -1,107 +1,189 @@
-require('dotenv').config();
-const express = require('express');
-const fetch = require('node-fetch');
-const app = express();
-
-const PORT = process.env.PORT || 3000;
-const BOT_TOKEN = process.env.BOT_TOKEN || '';
-const API_BASE = https://api.telegram.org/bot${BOT_TOKEN};
-// Webhook 安全密钥，用 openssl rand -hex 32 生成随机字符串
-const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || '';
-app.use(express.json({ limit: '1mb' }));
-const mainKeyboard = {
-  keyboard: [
-    [{ text: '📦 产品介绍' }],
-    [{ text: '🧑‍💻 联系客服' }, { text: '👑 vip体验馆' }],
-  ],
-  resize_keyboard: true,
-  one_time_keyboard: false,
-  is_persistent: true,
-};
-
 /**
- * 封装Telegram API调用，统一处理错误返回
- */
-async function api(method, payload = {}) {
-  if (!API_BASE || !BOT_TOKEN) {
-    console.error([${method}] 未配置BOT_TOKEN);
-    return null;
-  }
-  try {
-    const resp = await fetch(${API_BASE}/${method}, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (!resp.ok) {
-      const raw = await resp.text().catch(() => '');
-      console.error([${method}] HTTP错误 ${resp.status}: ${raw});
-      return null;
-    }
-    const data = await resp.json().catch(() => null);
-    if (!data || !data.ok) {
-      console.error([${method}] 接口返回失败:, data?.description || data);
-      return null;
-    }
-    return data.result;
-  } catch (err) {
-    console.error([${method}] 网络异常:, err.message);
-    return null;
-  }
-}
-async function sendMessage(chatId, text, extra = {}) {
-  if (!chatId || !text) return null;
-  return api('sendMessage', { chat_id: chatId, text, ...extra });
-}
-
-async function handleUpdate(update) {
-  const message = update?.message;
-  if (!message || typeof message.text !== 'string') return;
-  const chatId = message.chat.id;
-  const text = message.text.trim();
-  if (text === '/start') {
-    await sendMessage(chatId, "欢迎使用KM商务机器人客服，请点下方按钮选择服务", {
-      reply_markup: mainKeyboard
-    });
-    return;
-  } else if (text.includes("产品介绍")) {
-    await sendMessage(chatId, "【产品介绍】\n这里替换成你的产品图文、链接或下单入口。", { reply_markup: mainKeyboard });
-  } else if (text.includes("联系客服")) {
-    await sendMessage(chatId, "【联系客服】\n客服联系方式：___", { reply_markup: mainKeyboard });
-  } else if (text.includes("vip体验馆")) {
-    await sendMessage(chatId, "【vip体验馆】\nVIP体验相关内容放这里。", { reply_markup: mainKeyboard });
-  }
-}
-app.get('/', (req, res) => res.send('Telegram Bot Webhook 服务运行中'));
-app.get('/healthz', (req, res) => res.json({ ok: true }));
-app.post('/webhook', async (req, res) => {
-  const reqSecret = req.headers['x-telegram-bot-api-secret-token'];
-  if (!WEBHOOK_SECRET || reqSecret !== WEBHOOK_SECRET) {
-    return res.sendStatus(403);
-  }
-  res.sendStatus(200);
-  await handleUpdate(req.body).catch(e => console.error('处理消息出错：', e));
-});
-async function bootstrap() {
-  if (!BOT_TOKEN || !WEBHOOK_SECRET) {
-    console.error('请先配置 BOT_TOKEN 和 WEBHOOK_SECRET 环境变量');
-    process.exit(1);
-  }
-  await api('deleteWebhook', { drop_pending_updates: true });
-  const YOUR_WEBHOOK_URL = https://你的域名/webhook;
-  await api('setWebhook', {
-    url: YOUR_WEBHOOK_URL,
-    secret_token: WEBHOOK_SECRET,
-    allowed_updates: ['message']
-  });
-  console.log('Webhook 注册成功');
-
-  app.listen(PORT, () => {
-    console.log(服务监听端口：${PORT});
-  });
-}
-
-bootstrap().catch(err => {
-  console.error('服务启动失败:', err);
-  process.exit(1);
-})
+  * Telegram 客服机器人（可直接运行）
+  * 底部常驻按钮：KM产品简介 / 联系客服 / VIP体验馆
+  *
+  * 运行环境：Node.js 18 及以上
+  * 启动方式：npm install && npm start
+  */
+ require('dotenv').config();
+ const express = require('express');
+ const fetch = require('node-fetch');
+ /* ============================ 基础配置 ============================ */
+ const BOT_TOKEN = '9279278876:AAHWUbi8T_sh1WHtRog7qhjZGnzpjA0R9P4';
+ const PORT = Number(process.env.PORT || 3000);
+ // 默认走长轮询（本地最容易跑通）；部署到有公网 HTTPS 域名后，把 USE_WEBHOOK 改成 true
+ const USE_WEBHOOK = process.env.USE_WEBHOOK === 'true';
+ const WEBHOOK_URL = (process.env.WEBHOOK_URL || '').replace(/\/+$/, '');
+ const WEBHOOK_SECRET = (process.env.WEBHOOK_SECRET || '').trim();
+ const API_BASE = `https://api.telegram.org/bot${BOT_TOKEN}`;
+ /* ============================ 按钮文案 ============================
+    业务需要改名时，只改这几行即可，其余逻辑会自动跟着变。
+ ================================================================ */
+ const BTN_PRODUCT = 'KM产品简介';
+ const BTN_SERVICE = '联系客服';
+ const BTN_VIP = 'VIP体验馆';
+ // 点击「联系客服」「VIP体验馆」后跳转的链接
+ const SERVICE_URL = process.env.SERVICE_URL || 'https://t.me/your_service_account';
+ const VIP_URL = process.env.VIP_URL || 'https://t.me/your_vip_channel';
+ /* ====================== 底部常驻键盘（ReplyKeyboard） ====================== */
+ const mainKeyboard = {
+   keyboard: [
+     [{ text: BTN_PRODUCT }],
+     [{ text: BTN_SERVICE }, { text: BTN_VIP }]
+   ],
+   resize_keyboard: true,      // 按内容自适应按钮大小
+   one_time_keyboard: false,   // 点击后不收起，一直显示在输入框上方
+   is_persistent: true,
+ };
+ /* ============================ 文案内容 ============================
+    下面三段就是点击按钮后机器人回复的内容，按自己的产品改即可。
+ ================================================================ */
+ const PRODUCT_TEXT = [
+   '<b>📦 KM 产品简介</b>',
+   '',
+   '· 产品定位：把这里替换成你的产品一句话介绍',
+   '· 核心能力：把这里替换成 2-4 条主要卖点',
+   '· 适用场景：把这里替换成适合的客户群体',
+   '',
+   '需要详细资料或报价，请点击「' + BTN_SERVICE + '」。',
+ ].join('\n');
+ const SERVICE_TEXT = [
+   '<b>💬 联系客服</b>',
+   '在线时间：09:00 - 22:00',
+   '',
+   '点击下方按钮即可直接进入客服会话：',
+ ].join('\n');
+ const VIP_TEXT = [
+   '<b>👑 VIP 体验馆</b>',
+   '加入 VIP 可享受专属权益与优先服务。',
+   '',
+   '点击下方按钮进入 VIP 体验馆：',
+ ].join('\n');
+ /* ============================ Telegram API 封装 ============================ */
+ async function callApi(method, payload) {
+   try {
+     const res = await fetch(`${API_BASE}/${method}`, {
+       method: 'POST',
+       headers: { 'Content-Type': 'application/json' },
+       body: JSON.stringify(payload),
+     });
+     const data = await res.json();
+     if (!data.ok) {
+       console.error(`[API] ${method} 调用失败：${data.description || JSON.stringify(data)}`);
+     }
+     return data;
+   } catch (err) {
+     console.error(`[API] ${method} 请求异常：${err.message}`);
+     return { ok: false };
+   }
+ }
+ function sendMessage(chatId, text, extra = {}) {
+   return callApi('sendMessage', {
+     chat_id: chatId,
+     text,
+     parse_mode: 'HTML',
+     ...extra,
+   });
+ }
+ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+ /* ============================ 消息处理 ============================ */
+ async function handleUpdate(update) {
+   const message = update.message || update.edited_message;
+   if (!message || !message.text) return;
+   const chatId = message.chat.id;
+   const text = message.text.trim();
+   // 打开菜单
+   if (text === '/start' || text === '/menu') {
+     return sendMessage(
+       chatId,
+       '<b>👋 欢迎使用 KM 智能助手</b>\n请点击下方按钮选择你需要的服务：',
+       { reply_markup: mainKeyboard }
+     );
+   }
+   // 「KM产品简介」
+   if (text === BTN_PRODUCT) {
+     return sendMessage(chatId, PRODUCT_TEXT, { reply_markup: mainKeyboard });
+   }
+   // 「联系客服」：文字说明 + 跳转按钮
+   if (text === BTN_SERVICE) {
+     return sendMessage(chatId, SERVICE_TEXT, {
+       reply_markup: {
+         inline_keyboard: [[{ text: '👉 打开客服会话', url: SERVICE_URL }]],
+       },
+     });
+   }
+   // 「VIP体验馆」
+   if (text === BTN_VIP) {
+     return sendMessage(chatId, VIP_TEXT, {
+       reply_markup: {
+         inline_keyboard: [[{ text: '👑 进入 VIP 体验馆', url: VIP_URL }]],
+       },
+     });
+   }
+   // 其它输入
+   return sendMessage(chatId, '暂不支持该指令，请点击下方按钮 👇', {
+     reply_markup: mainKeyboard,
+   });
+ }
+ /* ============================ 长轮询模式 ============================ */
+ let offset = 0;
+ let polling = false;
+ async function startPolling() {
+   if (polling) return;
+   polling = true;
+   console.log('已启动长轮询模式，正在等待用户消息……');
+   while (true) {
+     const data = await callApi('getUpdates', {
+       offset,
+       timeout: 30,
+       allowed_updates: ['message'],
+     });
+     if (data && data.ok && Array.isArray(data.result)) {
+       for (const update of data.result) {
+         offset = update.update_id + 1;
+         try {
+           await handleUpdate(update);
+         } catch (err) {
+           console.error('处理消息出错：', err.message);
+         }
+       }
+     } else {
+       // 网络抖动或 Token 错误时，等一会儿再试，避免疯狂刷日志
+       await sleep(3000);
+     }
+   }
+ }
+ /* ============================ 启动服务 ============================ */
+ const app = express();
+ app.use(express.json({ limit: '1mb' }));
+ app.get('/', (req, res) => res.status(200).send('Telegram bot is running.'));
+ app.get('/health', (req, res) => res.status(200).json({ ok: true }));
+ if (USE_WEBHOOK) {
+   if (!WEBHOOK_URL) {
+     console.error('[启动失败] USE_WEBHOOK=true 时必须配置 WEBHOOK_URL。');
+     process.exit(1);
+   }
+   const webhookPath = `/webhook/${WEBHOOK_SECRET || 'telegram'}`;
+   app.post(webhookPath, (req, res) => {
+     // 校验 Telegram 官方请求头，防止别人伪造消息
+     if (WEBHOOK_SECRET && req.get('x-telegram-bot-api-secret-token') !== WEBHOOK_SECRET) {
+       return res.sendStatus(401);
+     }
+     res.sendStatus(200); // 先应答，再异步处理
+     handleUpdate(req.body).catch((err) => console.error('处理消息出错：', err.message));
+   });
+   app.listen(PORT, async () => {
+     console.log(`Webhook 服务已监听端口 ${PORT}`);
+     await callApi('setWebhook', {
+       url: `${WEBHOOK_URL}${webhookPath}`,
+       secret_token: WEBHOOK_SECRET || undefined,
+       allowed_updates: ['message'],
+     });
+     console.log(`Webhook 已注册：${WEBHOOK_URL}${webhookPath}`);
+   });
+ } else {
+   app.listen(PORT, () => {
+     console.log(`健康检查地址：http://localhost:${PORT}/health`);
+   });
+   startPolling();
+ }
