@@ -181,6 +181,7 @@ startPolling()
      console.log(`健康检查地址：http://localhost:${PORT}/health`);
    });
   if(!USE_WEBHOOK){
-   startPolling()
+  /*
+   startPolling()*/
  };
  }
