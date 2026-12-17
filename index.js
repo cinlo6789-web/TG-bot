@@ -132,8 +132,6 @@
   const inlineBtn = {
     inline_keyboard: [
       [{ text: '👉U站演示站', url: VIP_URL }]
-      [{ text: '👉综合演示站', url:‘https://kmbw.vip’}]，
-      [{ text: '👉三合系演示站', url:‘https://pepro6.com’}]，
     ]
   }
   return sendMessage(chatId, VIP_TEXT, {
