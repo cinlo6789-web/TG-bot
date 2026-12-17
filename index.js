@@ -21,6 +21,7 @@
  const BTN_PRODUCT = 'KM产品简介';
  const BTN_SERVICE = '联系客服';
  const BTN_VIP = 'VIP体验馆';
+ const PRODUCT_IMG_URL = 'https://i.postimg.cc/fy3QZwMp/IMG-20261217-172019.png';
  // 点击「联系客服」「VIP体验馆」后跳转的链接
  const SERVICE_URL = process.env.SERVICE_URL || 'https://t.me/your_service_account';
  const VIP_URL = process.env.VIP_URL || 'https://t.me/your_vip_channel';
@@ -40,9 +41,9 @@
  const PRODUCT_TEXT = [
    '<b>📦 KM 产品简介</b>',
    '',
-   '· 产品定位：KM是一家面向全球市场的游戏包网服务商，新增服务三大板块，发现吧、直播+IM+APP内容配置化、Telegram投注',
-   '· 核心能力：网站平台搭建、系统部署上线、游戏接口对接、服务器运维、TG机器人开发、客服运营包网一体化',
-   '· 适用场景：包网游戏投注，telegram 投注',
+   '· 只需1万开版费',
+   '· 定制系统快速搭建，配套技术支持，助力业务起步',
+   '· 提供技术 、客服、运营、财务及一系列配套及后期运维独立代理后台',
    '',
    '需要详细资料或报价，请点击「' + BTN_SERVICE + '」。',
  ].join('\n');
