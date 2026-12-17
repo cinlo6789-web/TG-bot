@@ -85,6 +85,16 @@
      ...extra,
    });
  }
+ // ==========在这里新加 sendPhoto ==========
+ function sendPhoto(chatId, photo, extra = {}) {
+   return callApi('sendPhoto', {
+     chat_id: chatId,
+     photo,
+     parse_mode: 'HTML',
+     ...extra,
+   });
+ }
+ // ========================================
  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  /* ============================ 消息处理 ============================ */
  async function handleUpdate(update) {
