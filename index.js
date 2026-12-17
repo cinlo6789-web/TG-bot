@@ -163,7 +163,7 @@ let offset = 0;
      } 
    }
  }
-startpolling()
+startPolling()
  /* ============================ 启动服务 ============================ */
  const app = express();
  app.use(express.json({ limit: '1mb' }));
