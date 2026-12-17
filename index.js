@@ -51,8 +51,7 @@
    '<b>💬 联系客服</b>',
    '人工客服在线时间：09:00 - 22:00',
    '',
-   '客服TG：<a
-   href=\'https://t.me/asdfg12385\'>@asdfg12385</a>',
+   '客服TG:@asdfg12385
    ].join('\n');
  const VIP_TEXT = [
    '<b>👑 VIP 体验馆</b>',
