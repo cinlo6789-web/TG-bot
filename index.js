@@ -11,7 +11,7 @@
  const BOT_TOKEN = '9279278876:AAHWUbi8T_sh1WHtRog7qhjZGnzpjA0R9P4';
  const PORT = Number(process.env.PORT || 3000);
  // 默认走长轮询（本地最容易跑通）；部署到有公网 HTTPS 域名后，把 USE_WEBHOOK 改成 true
- const USE_WEBHOOK = process.env.USE_WEBHOOK === 'true';
+ const USE_WEBHOOK = process.env.USE_WEBHOOK === 'false';
  const WEBHOOK_URL = (process.env.WEBHOOK_URL || '').replace(/\/+$/, '');
  const WEBHOOK_SECRET = (process.env.WEBHOOK_SECRET || '').trim();
  const API_BASE = `https://api.telegram.org/bot${BOT_TOKEN}`;
