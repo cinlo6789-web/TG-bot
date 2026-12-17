@@ -131,7 +131,9 @@
    else if (text === BTN_VIP) {
   const inlineBtn = {
     inline_keyboard: [
-      [{ text: '👉进入VIP体验馆', url: VIP_URL }]
+      [{ text: '👉U站演示站', url: VIP_URL }]
+      [{ text: '👉综合演示站', url:‘kmbw.vip’}]，
+      [{ text: '👉三合系演示站', url:‘site5024-h5.pepro6.com’}]，
     ]
   }
   return sendMessage(chatId, VIP_TEXT, {
