@@ -102,8 +102,15 @@
    }
    // 「KM产品简介」
    if (text === BTN_PRODUCT) {
-     return sendMessage(chatId, PRODUCT_TEXT, { reply_markup: mainKeyboard });
-   }
+  return sendPhoto(chatId, PRODUCT_IMG_URL, {
+    caption: `<b>📦 KM 产品简介</b>
+· 只需1万开版费
+· 定制系统快速搭建，配套技术支持，助力业务起步
+· 提供技术、客服、运营、财务及一系列配套及后期运维独立代理后台
+需要详细资料或报价，请点击「联系客服」。`,
+    reply_markup: mainKeyboard
+  });
+}
    // 「联系客服」：文字说明 + 跳转按钮
   else if (text === BTN_SERVICE) {
      return sendMessage(chatId, SERVICE_TEXT, {
