@@ -129,10 +129,15 @@
   }
    // 「VIP体验馆」
    else if (text === BTN_VIP) {
-     return sendMessage(chatId, VIP_TEXT, {
-       reply_markup:mainKeyboard       
-     });
-   }
+  const inlineBtn = {
+    inline_keyboard: [
+      [{ text: '👉进入VIP体验馆', url: VIP_URL }]
+    ]
+  }
+  return sendMessage(chatId, VIP_TEXT, {
+    reply_markup: inlineBtn
+  });
+}
    // 其它输入
    return sendMessage(chatId, '暂不支持该指令，请点击下方按钮 👇', {
      reply_markup: mainKeyboard,
