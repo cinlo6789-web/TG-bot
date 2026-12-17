@@ -24,7 +24,7 @@
  const PRODUCT_IMG_URL = 'https://i.postimg.cc/fy3QZwMp/IMG-20261217-172019.png';
  // 点击「联系客服」「VIP体验馆」后跳转的链接
  const SERVICE_URL = process.env.SERVICE_URL || 'https://t.me/your_service_account';
- const VIP_URL = process.env.VIP_URL || 'https://t.me/your_vip_channel';
+ const VIP_URL = process.env.VIP_URL || 'h5.kmbw1.vip';
  /* ====================== 底部常驻键盘（ReplyKeyboard） ====================== */
  const mainKeyboard = {
    keyboard: [
