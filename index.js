@@ -6,7 +6,7 @@
   * 启动方式：npm install && npm start
   */
  require('dotenv').config();
- const express = require('express');
+ //const express = require('express');
  /* ============================ 基础配置 ============================ */
  const BOT_TOKEN = '9279278876:AAHWUbi8T_sh1WHtRog7qhjZGnzpjA0R9P4';
  const PORT = Number(process.env.PORT || 3000);
