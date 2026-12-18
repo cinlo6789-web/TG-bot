@@ -172,40 +172,39 @@ let offset = 0;
  if(!USE_WEBHOOK){
   startPolling();
 }
-/* ============================ 启动服务 ============================ */
-/* 
-const app = express();
- app.use(express.json({ limit: '1mb' }));
-app.get('/', (req, res) => res.status(200).send('Telegram bot is running.'));
- app.get('/health', (req, res) => res.status(200).json({ ok: true }));
- if (USE_WEBHOOK) {
- if (!WEBHOOK_URL) {
-   console.error('[启动失败] USE_WEBHOOK=true 时必须配置 WEBHOOK_URL。');
-     process.exit(1);
-  }
-  const webhookPath = `/webhook/${WEBHOOK_SECRET || 'telegram'}`;
-  app.post(webhookPath, (req, res) => {   
-   // 校验 Telegram 官方请求头，防止别人伪造消息   
-   if (WEBHOOK_SECRET && req.get('x-telegram-bot-api-secret-token') !== WEBHOOK_SECRET) {
-      return res.sendStatus(401);
-    }
-    res.sendStatus(200); // 先应答，再异步处理  
-       handleUpdate(req.body).catch((err) => console.error('处理消息出错：', err.message));
-  });
-   app.listen(PORT, async () => {
-     console.log(`Webhook 服务已监听端口 ${PORT}`);
-     await callApi('setWebhook', {
-      url: `${WEBHOOK_URL}${webhookPath}`,
-       secret_token: WEBHOOK_SECRET || undefined,
-       allowed_updates: ['message'],
-     });
-     console.log(`Webhook 已注册：${WEBHOOK_URL}${webhookPath}`);
-   });
- } else {
-  app.listen(PORT, () => {
-    console.log(`健康检查地址：http://localhost:${PORT}/health`);
-   });
-  if(!USE_WEBHOOK){  
- /* startPolling()*/
- };
-}*/
+// /* ============ 启动服务 ============ */
+ // const app = express();
+ // app.use(express.json({ limit: '1mb' }));
+ // app.get('/', (req, res) => res.status(200).send('Telegram bot is running.'));
+ // app.get('/health', (req, res) => res.status(200).json({ ok: true }));
+ // if (USE_WEBHOOK) {
+ //   if (!WEBHOOK_URL) {
+ //     console.error('[启动失败] USE_WEBHOOK=true 时必须配置 WEBHOOK_URL。');
+ //     process.exit(1);
+ //   }
+ //   const webhookPath = `/webhook/${WEBHOOK_SECRET || 'telegram'}`;
+ //   app.post(webhookPath, (req, res) => {
+ //     // 校验 Telegram 官方请求头，防止别人伪造消息
+ //     if (WEBHOOK_SECRET && req.get('x-telegram-bot-api-secret-token') !== WEBHOOK_SECRET) {
+ //       return res.sendStatus(401);
+ //     }
+ //     res.sendStatus(200); // 先应答，再异步处理
+ //     handleUpdate(req.body).catch(err => console.error(err));
+ //   })
+ //   app.listen(PORT, async () => {
+ //     console.log(`Webhook 服务已监听端口 ${PORT}`);
+ //     await callApi('setWebhook', {
+ //       url: `${WEBHOOK_URL}${webhookPath}`,
+ //       secret_token: WEBHOOK_SECRET || '',
+ //       allowed_updates: ['message'],
+ //     });
+ //     console.log(`Webhook 已注册：${WEBHOOK_URL}${webhookPath}`);
+ //   });
+ // } else {
+ //   app.listen(PORT, () => {
+ //     console.log(`健康检查地址: http://localhost:${PORT}`);
+ //   });
+ //   if(!USE_WEBHOOK){
+ //   /* startPolling()*/
+ //   };
+ // }
