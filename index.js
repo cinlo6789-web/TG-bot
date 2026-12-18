@@ -247,7 +247,7 @@ process.on('uncaughtException', (err) => console.error('[uncaughtException]', er
     process.exit(1);
   }
   server = USE_WEBHOOK ? await startWebhookMode() : await startPollingMode();
-  console.log(启动完成，当前模式：${USE_WEBHOOK ? 'Webhook' : '长轮询'}`);
+  console.log(`启动完成，当前模式：${USE_WEBHOOK ? 'Webhook' : '长轮询'}`);
 })().catch((err) => {
   console.error('[启动失败]', err);
   process.exit(1);
