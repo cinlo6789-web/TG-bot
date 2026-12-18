@@ -9,7 +9,7 @@ const express = require('express');
 
 /* ---------- 环境变量 ---------- */
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
-const API_BASE = https://api.telegram.org/bot${BOT_TOKEN};
+const API_BASE = `https://api.telegram.org/bot${BOT_TOKEN}`;
 const PORT = Number(process.env.PORT) || 3000;
 const USE_WEBHOOK = String(process.env.USE_WEBHOOK || 'false').toLowerCase() === 'true';
 const WEBHOOK_URL = (process.env.WEBHOOK_URL || '').trim();
