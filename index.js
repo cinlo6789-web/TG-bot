@@ -173,6 +173,7 @@ let offset = 0;
   startPolling();
 }
 /* ============================ 启动服务 ============================ */
+/*
  const app = express();
  app.use(express.json({ limit: '1mb' }));
  app.get('/', (req, res) => res.status(200).send('Telegram bot is running.'));
@@ -207,4 +208,4 @@ let offset = 0;
   if(!USE_WEBHOOK){  
  /* startPolling()*/
  };
- }
+ }*/
