@@ -36,18 +36,18 @@ const mainKeyboard = {
 /* ---------- 通用 API 调用 ---------- */
 async function callApi(method, payload = {}) {
   try {
-    const res = await fetch(${API_BASE}/${method}, {
+    const res = await fetch(`${API_BASE}/${method}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
     const data = await res.json();
     if (!data.ok) {
-      console.error([API] ${method} 调用失败: ${data.description || JSON.stringify(data)});
+      console.error(`[API] ${method} 调用失败: ${data.description || JSON.stringify(data)}`);
     }
     return data;
   } catch (err) {
-    console.error([API] ${method} 请求异常: ${err.message});
+    console.error(`[API] ${method} 请求异常: ${err.message}`);
     return { ok: false, description: err.message };
   }
 }
@@ -171,7 +171,7 @@ async function startPolling() {
         const desc = data.description || '';
         if (/conflict/i.test(desc)) {
           consecutiveConflicts += 1;
-          console.error([长轮询] 检测到409冲突，第${consecutiveConflicts}次重试);
+          console.error(`[长轮询] 检测到409冲突，第${consecutiveConflicts}次重试`);
           if (consecutiveConflicts >= MAX_CONFLICT_RETRY) {
             console.error('[长轮询] 冲突次数过多，清理残留Webhook后重试');
             await callApi('deleteWebhook', { drop_pending_updates: false });
@@ -204,8 +204,8 @@ async function startWebhookMode() {
   }
 
   const baseUrl = WEBHOOK_URL.replace(/\/+$/, '');
-  const webhookPath = /webhook/${WEBHOOK_SECRET || 'telegram'};
-  const fullWebhookUrl = ${baseUrl}${webhookPath};
+  const webhookPath =`/webhook/${WEBHOOK_SECRET || 'telegram'}`;
+  const fullWebhookUrl = `${baseUrl}${webhookPath}`;
 
   app.post(webhookPath, (req, res) => {
     // 校验 Telegram 官方请求头，防止伪造消息
@@ -217,7 +217,7 @@ async function startWebhookMode() {
   });
 
   const server = app.listen(PORT, async () => {
-    console.log(Webhook 服务已监听端口 ${PORT});
+    console.log(`Webhook 服务已监听端口 ${PORT}`);
 
     try {
       // 先清掉遗留的 Webhook / 长轮询状态，再注册新地址
@@ -234,7 +234,7 @@ async function startWebhookMode() {
         console.error('[启动失败] setWebhook 返回失败:', result.description);
         process.exit(1);
       }
-      console.log(Webhook 已注册: ${payload.url});
+      console.log(`Webhook 已注册: ${payload.url}`);
     } catch (err) {
       console.error('[启动失败] Webhook 注册异常:', err);
       process.exit(1);
@@ -246,7 +246,7 @@ async function startWebhookMode() {
 
 async function startPollingMode() {
   const server = app.listen(PORT, () => {
-    console.log(健康检查地址: http://localhost:${PORT}/health);
+    console.log(`健康检查地址: http://localhost:${PORT}/health`);
   });
 
   try {
@@ -266,7 +266,7 @@ async function startPollingMode() {
 let server = null;
 
 function handleShutdown(signal) {
-  console.log(收到 ${signal}，正在关闭服务...);
+  console.log(`收到 ${signal}，正在关闭服务...`);
   polling = false; // 跳出轮询循环
   if (server) {
     server.close(() => process.exit(0));
@@ -275,3 +275,19 @@ function handleShutdown(signal) {
     process.exit(0);
   }
 }
+process.on('SIGINT', () => handleShutdown('SIGINT'));
+process.on('SIGTERM', () => handleShutdown('SIGTERM'));
+process.on('unhandledRejection', (err) => console.error('[unhandledRejection]', err));
+process.on('uncaughtException', (err) => console.error('[uncaughtException]', err));
+
+(async () => {
+  if (!BOT_TOKEN) {
+    console.error('[启动失败] 未配置 BOT_TOKEN。');
+    process.exit(1);
+  }
+  server = USE_WEBHOOK ? await startWebhookMode() : await startPollingMode();
+  console.log(启动完成，当前模式：${USE_WEBHOOK ? 'Webhook' : '长轮询'}`);
+})().catch((err) => {
+  console.error('[启动失败]', err);
+  process.exit(1);
+});
