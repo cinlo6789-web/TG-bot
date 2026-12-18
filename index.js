@@ -169,9 +169,7 @@ let offset = 0;
      } 
    }
  }
-if（！USE_WEBHOOK）{
 startPolling()；
-}
 /* ============================ 启动服务 ============================ */
  const app = express();
  app.use(express.json({ limit: '1mb' }));
