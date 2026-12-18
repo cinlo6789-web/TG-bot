@@ -8,18 +8,18 @@ require('dotenv').config();
 const express = require('express');
 
 /* ---------- 环境变量 ---------- */
-const BOT_TOKEN = process.env.BOT_TOKEN || '';
-const API_BASE = `https://api.telegram.org/bot${BOT_TOKEN}`;
+const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
+const API_BASE = https://api.telegram.org/bot${BOT_TOKEN};
 const PORT = Number(process.env.PORT) || 3000;
-const USE_WEBHOOK = String(process.env.USE_WEBHOOK).toLowerCase() === 'true';
-const WEBHOOK_URL = process.env.WEBHOOK_URL || '';
-const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || '';
+const USE_WEBHOOK = String(process.env.USE_WEBHOOK || 'false').toLowerCase() === 'true';
+const WEBHOOK_URL = (process.env.WEBHOOK_URL || '').trim();
+const WEBHOOK_SECRET = (process.env.WEBHOOK_SECRET || '').trim();
 
 /* ---------- 业务常量（按需替换成你自己的内容） ---------- */
 const PRODUCT_IMG_URL = process.env.PRODUCT_IMG_URL || 'https://example.com/product.jpg';
 const VIP_URL = process.env.VIP_URL || 'https://example.com/vip';
-const SERVICE_TEXT = '如需咨询或报价，请直接在本对话中留言，我们会尽快联系你。';
-const VIP_TEXT = 'VIP 体验馆已开放，点击下方按钮进入演示站。';
+const SERVICE_TEXT = '📞 联系客服</b>\n如需咨询或报价，请直接在本对话中留言，我们会尽快联系你。';
+const VIP_TEXT = '🏆 VIP 体验馆</b>\nVIP 体验馆已开放，点击下方按钮进入演示站。';
 
 const BTN_PRODUCT = 'KM产品简介';
 const BTN_SERVICE = '联系客服';
@@ -76,8 +76,20 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /* ---------- 消息处理 ---------- */
 async function handleUpdate(update) {
   try {
+    // 处理内联按钮回调，避免点击无响应
+    if (update.callback_query) {
+      const cq = update.callback_query;
+      await callApi('answerCallbackQuery', { callback_query_id: cq.id });
+      if (cq.message && cq.message.chat) {
+        return sendMessage(cq.message.chat.id, VIP_TEXT, {
+          reply_markup: { inline_keyboard: [[{ text: '🚀 U站演示站', url: VIP_URL }]] },
+        });
+      }
+      return;
+    }
+
     const message = update.message || update.edited_message;
-    if (!message) return; // 其它类型更新（如 callback_query）暂不处理
+    if (!message) return;
 
     const chatId = message.chat.id;
 
@@ -131,6 +143,8 @@ async function handleUpdate(update) {
 /* ---------- 长轮询模式 ---------- */
 let polling = false;
 let offset = 0;
+let consecutiveConflicts = 0;
+const MAX_CONFLICT_RETRY = 5;
 
 async function startPolling() {
   if (polling) return;
@@ -142,10 +156,11 @@ async function startPolling() {
       const data = await callApi('getUpdates', {
         offset,
         timeout: 30,
-        allowed_updates: ['message', 'callback_query'],
+        allowed_updates: ['message', 'edited_message', 'callback_query'],
       });
 
       if (data && data.ok && Array.isArray(data.result)) {
+        consecutiveConflicts = 0;
         for (const update of data.result) {
           offset = update.update_id + 1;
           handleUpdate(update).catch((err) =>
@@ -153,8 +168,17 @@ async function startPolling() {
           );
         }
       } else if (data && !data.ok) {
-        // 最常见的即 409 Conflict：同一 Token 被其它实例或 Webhook 占用
-        console.error('[长轮询] getUpdates 失败:', data.description || '未知错误');
+        const desc = data.description || '';
+        if (/conflict/i.test(desc)) {
+          consecutiveConflicts += 1;
+          console.error([长轮询] 检测到409冲突，第${consecutiveConflicts}次重试);
+          if (consecutiveConflicts >= MAX_CONFLICT_RETRY) {
+            console.error('[长轮询] 冲突次数过多，清理残留Webhook后重试');
+            await callApi('deleteWebhook', { drop_pending_updates: false });
+          }
+        } else {
+          console.error('[长轮询] getUpdates 失败:', desc);
+        }
         await sleep(5000);
       }
     } catch (err) {
@@ -171,7 +195,7 @@ const app = express();
 app.use(express.json({ limit: '1mb' }));
 
 app.get('/', (req, res) => res.status(200).send('Telegram bot is running.'));
-app.get('/health', (req, res) => res.status(200).json({ ok: true }));
+app.get('/health', (req, res) => res.status(200).json({ ok: true, mode: USE_WEBHOOK ? 'webhook' : 'polling' }));
 
 async function startWebhookMode() {
   if (!WEBHOOK_URL) {
@@ -181,6 +205,7 @@ async function startWebhookMode() {
 
   const baseUrl = WEBHOOK_URL.replace(/\/+$/, '');
   const webhookPath = /webhook/${WEBHOOK_SECRET || 'telegram'};
+  const fullWebhookUrl = ${baseUrl}${webhookPath};
 
   app.post(webhookPath, (req, res) => {
     // 校验 Telegram 官方请求头，防止伪造消息
@@ -199,8 +224,8 @@ async function startWebhookMode() {
       await callApi('deleteWebhook', { drop_pending_updates: false });
 
       const payload = {
-        url: ${baseUrl}${webhookPath},
-        allowed_updates: ['message', 'callback_query'],
+        url: fullWebhookUrl,
+        allowed_updates: ['message', 'edited_message', 'callback_query'],
       };
       if (WEBHOOK_SECRET) payload.secret_token = WEBHOOK_SECRET;
 
@@ -250,20 +275,3 @@ function handleShutdown(signal) {
     process.exit(0);
   }
 }
-
-process.on('SIGINT', () => handleShutdown('SIGINT'));
-process.on('SIGTERM', () => handleShutdown('SIGTERM'));
-process.on('unhandledRejection', (err) => console.error('[unhandledRejection]', err));
-process.on('uncaughtException', (err) => console.error('[uncaughtException]', err));
-
-(async () => {
-  if (!BOT_TOKEN) {
-    console.error('[启动失败] 未配置 BOT_TOKEN。');
-    process.exit(1);
-  }
-  server = USE_WEBHOOK ? await startWebhookMode() : await startPollingMode();
-  console.log(启动完成，当前模式：${USE_WEBHOOK ? 'Webhook' : '长轮询'});
-})().catch((err) => {
-  console.error('[启动失败]', err);
-  process.exit(1);
-});
