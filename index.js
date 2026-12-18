@@ -6,7 +6,6 @@
  * ============================================================ */
 require('dotenv').config();
 const express = require('express');
-
 /* ---------- 环境变量 ---------- */
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 const API_BASE = `https://api.telegram.org/bot${BOT_TOKEN}`;
@@ -14,17 +13,14 @@ const PORT = Number(process.env.PORT) || 3000;
 const USE_WEBHOOK = String(process.env.USE_WEBHOOK || 'false').toLowerCase() === 'true';
 const WEBHOOK_URL = (process.env.WEBHOOK_URL || '').trim();
 const WEBHOOK_SECRET = (process.env.WEBHOOK_SECRET || '').trim();
-
 /* ---------- 业务常量（按需替换成你自己的内容） ---------- */
 const PRODUCT_IMG_URL = process.env.PRODUCT_IMG_URL || 'https://example.com/product.jpg';
 const VIP_URL = process.env.VIP_URL || 'https://example.com/vip';
 const SERVICE_TEXT = '📞 联系客服</b>\n如需咨询或报价，请直接在本对话中留言，我们会尽快联系你。';
 const VIP_TEXT = '🏆 VIP 体验馆</b>\nVIP 体验馆已开放，点击下方按钮进入演示站。';
-
 const BTN_PRODUCT = 'KM产品简介';
 const BTN_SERVICE = '联系客服';
 const BTN_VIP = 'VIP体验馆';
-
 const mainKeyboard = {
   keyboard: [
     [BTN_PRODUCT, BTN_SERVICE],
@@ -32,7 +28,6 @@ const mainKeyboard = {
   ],
   resize_keyboard: true,
 };
-
 /* ---------- 通用 API 调用 ---------- */
 async function callApi(method, payload = {}) {
   try {
@@ -51,7 +46,6 @@ async function callApi(method, payload = {}) {
     return { ok: false, description: err.message };
   }
 }
-
 /* ---------- 消息发送封装 ---------- */
 function sendMessage(chatId, text, extra = {}) {
   return callApi('sendMessage', {
@@ -61,7 +55,6 @@ function sendMessage(chatId, text, extra = {}) {
     ...extra,
   });
 }
-
 function sendPhoto(chatId, photo, extra = {}) {
   return callApi('sendPhoto', {
     chat_id: chatId,
@@ -70,9 +63,7 @@ function sendPhoto(chatId, photo, extra = {}) {
     ...extra,
   });
 }
-
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
 /* ---------- 消息处理 ---------- */
 async function handleUpdate(update) {
   try {
@@ -87,20 +78,15 @@ async function handleUpdate(update) {
       }
       return;
     }
-
     const message = update.message || update.edited_message;
     if (!message) return;
-
     const chatId = message.chat.id;
-
     if (!message.text) {
       return sendMessage(chatId, '当前仅支持文字指令，请点击下方菜单按钮选择服务。', {
         reply_markup: mainKeyboard,
       });
     }
-
     const text = message.text.trim();
-
     if (text === '/start' || text === '/menu') {
       return sendMessage(
         chatId,
@@ -108,7 +94,6 @@ async function handleUpdate(update) {
         { reply_markup: mainKeyboard }
       );
     }
-
     if (text === BTN_PRODUCT) {
       return sendPhoto(chatId, PRODUCT_IMG_URL, {
         caption:
@@ -120,18 +105,15 @@ async function handleUpdate(update) {
         reply_markup: mainKeyboard,
       });
     }
-
     if (text === BTN_SERVICE) {
       return sendMessage(chatId, SERVICE_TEXT, { reply_markup: mainKeyboard });
     }
-
     if (text === BTN_VIP) {
       const inlineKeyboard = {
         inline_keyboard: [[{ text: '🚀 U站演示站', url: VIP_URL }]],
       };
       return sendMessage(chatId, VIP_TEXT, { reply_markup: inlineKeyboard });
     }
-
     return sendMessage(chatId, '暂不支持该指令，请点击下方菜单按钮选择服务。', {
       reply_markup: mainKeyboard,
     });
@@ -139,18 +121,15 @@ async function handleUpdate(update) {
     console.error('[handleUpdate] 处理消息异常:', err);
   }
 }
-
 /* ---------- 长轮询模式 ---------- */
 let polling = false;
 let offset = 0;
 let consecutiveConflicts = 0;
 const MAX_CONFLICT_RETRY = 5;
-
 async function startPolling() {
   if (polling) return;
   polling = true;
   console.log('已启动长轮询模式，正在等待用户消息...');
-
   while (polling) {
     try {
       const data = await callApi('getUpdates', {
@@ -158,7 +137,6 @@ async function startPolling() {
         timeout: 30,
         allowed_updates: ['message', 'edited_message', 'callback_query'],
       });
-
       if (data && data.ok && Array.isArray(data.result)) {
         consecutiveConflicts = 0;
         for (const update of data.result) {
@@ -186,27 +164,21 @@ async function startPolling() {
       await sleep(1000);
     }
   }
-
   console.log('长轮询已退出');
 }
-
 /* ---------- HTTP 服务（两种模式共用） ---------- */
 const app = express();
 app.use(express.json({ limit: '1mb' }));
-
 app.get('/', (req, res) => res.status(200).send('Telegram bot is running.'));
 app.get('/health', (req, res) => res.status(200).json({ ok: true, mode: USE_WEBHOOK ? 'webhook' : 'polling' }));
-
 async function startWebhookMode() {
   if (!WEBHOOK_URL) {
     console.error('[启动失败] USE_WEBHOOK=true 时必须配置 WEBHOOK_URL。');
     process.exit(1);
   }
-
   const baseUrl = WEBHOOK_URL.replace(/\/+$/, '');
   const webhookPath =`/webhook/${WEBHOOK_SECRET || 'telegram'}`;
   const fullWebhookUrl = `${baseUrl}${webhookPath}`;
-
   app.post(webhookPath, (req, res) => {
     // 校验 Telegram 官方请求头，防止伪造消息
     if (WEBHOOK_SECRET && req.get('x-telegram-bot-api-secret-token') !== WEBHOOK_SECRET) {
@@ -215,20 +187,16 @@ async function startWebhookMode() {
     res.sendStatus(200); // 先应答，再异步处理
     handleUpdate(req.body).catch((err) => console.error('[handleUpdate] 异常:', err));
   });
-
   const server = app.listen(PORT, async () => {
     console.log(`Webhook 服务已监听端口 ${PORT}`);
-
     try {
       // 先清掉遗留的 Webhook / 长轮询状态，再注册新地址
       await callApi('deleteWebhook', { drop_pending_updates: false });
-
       const payload = {
         url: fullWebhookUrl,
         allowed_updates: ['message', 'edited_message', 'callback_query'],
       };
       if (WEBHOOK_SECRET) payload.secret_token = WEBHOOK_SECRET;
-
       const result = await callApi('setWebhook', payload);
       if (!result.ok) {
         console.error('[启动失败] setWebhook 返回失败:', result.description);
@@ -240,15 +208,12 @@ async function startWebhookMode() {
       process.exit(1);
     }
   });
-
   return server;
 }
-
 async function startPollingMode() {
   const server = app.listen(PORT, () => {
     console.log(`健康检查地址: http://localhost:${PORT}/health`);
   });
-
   try {
     // 长轮询前必须删除已注册的 Webhook，否则 getUpdates 会持续 409
     await callApi('deleteWebhook', { drop_pending_updates: false });
@@ -258,13 +223,10 @@ async function startPollingMode() {
     console.error('[启动失败] 长轮询初始化异常:', err);
     process.exit(1);
   }
-
   return server;
 }
-
 /* ---------- 启动与优雅退出 ---------- */
 let server = null;
-
 function handleShutdown(signal) {
   console.log(`收到 ${signal}，正在关闭服务...`);
   polling = false; // 跳出轮询循环
@@ -279,7 +241,6 @@ process.on('SIGINT', () => handleShutdown('SIGINT'));
 process.on('SIGTERM', () => handleShutdown('SIGTERM'));
 process.on('unhandledRejection', (err) => console.error('[unhandledRejection]', err));
 process.on('uncaughtException', (err) => console.error('[uncaughtException]', err));
-
 (async () => {
   if (!BOT_TOKEN) {
     console.error('[启动失败] 未配置 BOT_TOKEN。');
