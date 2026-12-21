@@ -5,6 +5,7 @@ bot = telebot.TeleBot(BOT_TOKEN)
 bot.delete_webhook(drop_pending_updates=True)
 @bot.message_handler(commands=["start"])
 def start(message):
+    bot.send_message(message.chat.id, "✅ 机器人已经上线，长轮询模式正常")
 @bot.message_handler(commands=["menu"])
 def menu(message):
     bot.send_message(message.chat.id, "📦 产品介绍菜单")
