@@ -24,4 +24,4 @@ def vip(message):
     bot.send_message(message.chat.id, "🎫 VIP体验馆")    
 if __name__ == "__main__":
      print("👉 长轮询已开启")
-     bot.polling(none_stop=True, interval=1, timeout=20)
+     bot.infinity_polling(timeout=10, long_polling_timeout=5)
