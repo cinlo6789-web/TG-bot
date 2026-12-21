@@ -1,5 +1,5 @@
 import telebot
- import os
+import os
  BOT_TOKEN = os.getenv("BOT_TOKEN")
  bot = telebot.TeleBot(BOT_TOKEN)
  bot.delete_webhook(drop_pending_updates=True)
