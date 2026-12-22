@@ -4,7 +4,7 @@ import telebot
 from telebot.types import (
 InlineKeyboardButton,
 InlineKeyboardMarkup,
-KeyboardButton，
+KeyboardButton,
 ReplyKeyboardMarkup,
 )
 
