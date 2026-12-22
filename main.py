@@ -32,7 +32,7 @@ def start(message):
 @bot.message_handler(commands=["menu"])
 def menu(message):
     kb = InlineKeyboardMarkup()
-    kb.add(InlineKeyboardButton("📖 查看产品介绍", callback_data="product_detail"))
+    kb.add(InlineKeyboardButton("📖 查看产品介绍", url="http://t.me/rb11226"))
     bot.send_message(message.chat.id, "📦 产品介绍菜单", reply_markup=kb)
 
 
@@ -51,7 +51,7 @@ def help(message):
 @bot.message_handler(commands=["vip"])
 def vip(message):
     kb = InlineKeyboardMarkup()
-    kb.add(InlineKeyboardButton("✨ 进入VIP体验馆", callback_data="vip_enter"))
+    kb.add(InlineKeyboardButton("✨ 进入VIP体验馆",url="http://h5.kmbw.vip"))
     bot.send_message(message.chat.id, "🏪 VIP体验馆",reply_markup=kb) 
 
 
