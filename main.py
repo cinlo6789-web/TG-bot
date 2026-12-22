@@ -18,9 +18,9 @@ bot.delete_webhook(drop_pending_updates=True)
 @bot.message_handler(commands=["start"])
 def start(message):
     markup = ReplyKeyboardMarkup(resize_keyboard=True)
-    btn1 = KeyboardButton("产品简介")
-    btn2 = KeyboardButton("客服专线")
-    btn3 = KeyboardButton("vip体验")
+    btn1 = KeyboardButton("请点击左下角「三」")
+    btn2 = KeyboardButton("/help")
+    btn3 = KeyboardButton("/vip")  
     markup.add(btn1, btn2, btn3)
     bot.send_message(
         message.chat.id, 
