@@ -50,13 +50,9 @@ def help(message):
 
 @bot.message_handler(commands=["vip"])
 def vip(message):
-    #初始化内联键盘 markup
-    kb = InlineKeyboardMarkup()
-    #添加第一个跳转按钮：综合演示站
+    kb = InlineKeyboardMarkup()【
     kb.add(InlineKeyboardButton("综合演示站",url="http://h5.kmbw.vip"))
-    #添加第二个跳转按钮：专属演示站
-    kb.add(InlineKeyboardButton("专属演示站",url="http://h5.kmbw1.vip“））
-    #向触发函数的用户发送带自定义键盘的消息                            
+    kb.add(InlineKeyboardButton("专属演示站",url="http://h5.kmbw1.vip“））】                        
     bot.send_message(message.chat.id, "🏪 VIP体验馆",reply_markup=kb) 
 
 
