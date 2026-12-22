@@ -1,5 +1,4 @@
 import os
-
 import telebot
 from telebot.types import (
 InlineKeyboardButton,
@@ -9,7 +8,7 @@ ReplyKeyboardMarkup,
 )
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
-if not BOT_token:
+if not BOT_TOKEN:
     raise RuntimeError("请先设置环境变量 BOT_TOKEN")
     
 bot = telebot.TeleBot(BOT_TOKEN)
@@ -56,8 +55,8 @@ def vip(message):
     bot.send_message(message.chat.id, "🏪 VIP体验馆",reply_markup=kb) 
 
 
-    @bot.callback_query_handler(func=lambda call: True)
-    def callback(call):
+@bot.callback_query_handler(func=lambda call: True)
+def callback(call):
     # 必须应答，否则按钮一直转圈
     bot.answer_callback_query(call.id)
      
