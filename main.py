@@ -16,8 +16,8 @@ bot = telebot.TeleBot(BOT_TOKEN)
 bot.delete_webhook(drop_pending_updates=True)
 
 
-    @bot.message_handler(commands=["start"])
-    def start(message):
+@bot.message_handler(commands=["start"])
+def start(message):
     markup = ReplyKeyboardMarkup(resize_keyboard=True)
     btn1 = KeyboardButton("/menu")
     btn2 = KeyboardButton("/help")
@@ -56,8 +56,8 @@ def vip(message):
     bot.send_message(message.chat.id, "🏪 VIP体验馆",reply_markup=kb) 
 
 
- @bot.callback_query_handler(func=lambda call: True)
- def callback(call):
+    @bot.callback_query_handler(func=lambda call: True)
+    def callback(call):
     # 必须应答，否则按钮一直转圈
     bot.answer_callback_query(call.id)
      
