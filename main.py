@@ -51,7 +51,7 @@ def help(message):
 @bot.message_handler(commands=["vip"])
 def vip(message):
     kb = InlineKeyboardMarkup()
-    kb.add(InlineKeyboardButton("✨ 进入VIP体验馆",url="http://h5.kmbw.vip"))
+    kb.add(InlineKeyboardButton("✨ 综合演示站",url="http://h5.kmbw.vip"))
     bot.send_message(message.chat.id, "🏪 VIP体验馆",reply_markup=kb) 
 
 
